@@ -41,7 +41,9 @@ function showLogin(message) {
 
 function showApp(username) {
   document.body.classList.remove('locked');
-  $('who').textContent = username;
+  const who = $('who');
+  who.textContent = (username || '?').slice(0, 1).toUpperCase();
+  who.title = username || '';
   $('loginError').hidden = true;
 }
 
@@ -124,10 +126,10 @@ function render(data) {
     ? state.usages.map(renderUsage).join('')
     : '<tr><td colspan="8" class="empty">Sem processos.</td></tr>';
   $('carsList').innerHTML = state.cars.length
-    ? state.cars.map((c) => `<article class="item"><span class="item-mark" style="background:var(--signal);box-shadow:0 0 0 4px var(--signal-dim)"></span><div><p class="item-title">${esc(c.apelido)}</p><p class="item-sub">${esc(c.modelo)} · ${esc(c.placa)}</p></div></article>`).join('')
+    ? state.cars.map((c) => `<article class="item"><span class="item-mark" style="background:#7059c4"></span><div><p class="item-title">${esc(c.apelido)}</p><p class="item-sub">${esc(c.modelo)} · ${esc(c.placa)}</p></div></article>`).join('')
     : '<p class="empty">Nenhum carro cadastrado.</p>';
   $('driversList').innerHTML = state.drivers.length
-    ? state.drivers.map((d) => `<article class="item"><span class="item-mark" style="background:#6ea8d8;box-shadow:0 0 0 4px rgba(110,168,216,.15)"></span><div><p class="item-title">${esc(d.nome)}</p><p class="item-sub">${esc(d.phoneNumber)}</p></div></article>`).join('')
+    ? state.drivers.map((d) => `<article class="item"><span class="item-mark"></span><div><p class="item-title">${esc(d.nome)}</p><p class="item-sub">${esc(d.phoneNumber)}</p></div></article>`).join('')
     : '<p class="empty">Nenhum motorista.</p>';
   $('fuelBody').innerHTML = (data.fuel || []).length
     ? data.fuel.map((f) => `<tr><td class="mono">${formatBr(f.createdAt)}</td><td class="mono">${formatMoney(f.amount)}</td><td class="mono">${f.liters != null ? f.liters + ' L' : '—'}</td><td>${esc(f.station || '—')}</td><td class="mono">${esc(f.conversationPhone || '')}</td></tr>`).join('')
@@ -163,7 +165,7 @@ function renderOpen(u) {
 function renderUsage(u) {
   const open = u.status === 'OPEN';
   const km = u.kmInicio != null && u.kmFim != null ? `${num(u.kmInicio)}→${num(u.kmFim)} (${num(u.kmFim - u.kmInicio)})` : u.kmInicio != null ? `${num(u.kmInicio)}→—` : '—';
-  return `<tr><td><span class="badge ${open ? 'open' : 'closed'}">${open ? 'OPEN' : 'CLOSED'}</span></td><td>${esc(u.carApelido || '—')}<div class="item-sub">${esc(u.carPlaca || '')}</div></td><td>${esc(u.driverNome || u.conversationPhone || '—')}</td><td>${esc(u.motivo || '—')}</td><td>${esc(u.empresa || '—')}</td><td class="mono">${formatBr(u.startedAt)}</td><td class="mono">${u.endedAt ? formatBr(u.endedAt) : '—'}</td><td class="mono">${km}</td></tr>`;
+  return `<tr><td><span class="badge ${open ? 'open' : 'closed'}">${open ? 'em uso' : 'devolvido'}</span></td><td>${esc(u.carApelido || '—')}<div class="item-sub">${esc(u.carPlaca || '')}</div></td><td>${esc(u.driverNome || u.conversationPhone || '—')}</td><td>${esc(u.motivo || '—')}</td><td>${esc(u.empresa || '—')}</td><td>${formatBr(u.startedAt)}</td><td>${u.endedAt ? formatBr(u.endedAt) : '—'}</td><td>${km}</td></tr>`;
 }
 
 function bind(formId, path, build) {
@@ -258,6 +260,16 @@ function num(value) {
 function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
+
+document.querySelectorAll('[data-tab]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const name = button.dataset.tab;
+    document.querySelectorAll('[data-tab]').forEach((tab) => tab.classList.toggle('on', tab === button));
+    document.querySelectorAll('[data-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== name;
+    });
+  });
+});
 
 if (token()) {
   showApp(sessionStorage.getItem('frotaUser') || 'admin');

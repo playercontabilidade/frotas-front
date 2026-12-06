@@ -3,23 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Frota — portal</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
-      rel="stylesheet"
-    />
+    <title>Frota</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body class="locked">
-    <div class="grain" aria-hidden="true"></div>
-
     <section class="login" id="login">
-      <form id="loginForm" class="login-card">
-        <p class="eyebrow">Portal da frota</p>
-        <h1>Entrar</h1>
-        <p>O mesmo cadastro do serviço. Daqui dá para retirar, devolver, abastecer, registrar sinistro e consultar quem usou o carro.</p>
+      <form id="loginForm" class="card login-card">
+        <h1>Frota</h1>
+        <p class="hint">Entre com o usuário do serviço.</p>
         <label class="field">
           <span>Usuário</span>
           <input id="username" name="username" autocomplete="username" required value="admin" />
@@ -32,175 +23,190 @@
           <span>API</span>
           <input id="apiBase" name="apiBase" spellcheck="false" value="http://localhost:3100" />
         </label>
-        <p id="loginError" class="modal-error" hidden></p>
+        <p id="loginError" class="error" hidden></p>
         <button class="btn" type="submit">Entrar</button>
       </form>
     </section>
 
     <div class="app" id="app">
-      <header class="top">
-        <div class="brand-block">
-          <p class="eyebrow">Operação</p>
-          <h1 class="brand">Frota</h1>
-          <p class="lede">Retirada, devolução, combustível, sinistro e consulta — o que o WhatsApp faz, direto no portal.</p>
+      <aside class="rail">
+        <nav class="rail-nav">
+          <button type="button" class="tab on" data-tab="relatorio" aria-label="Relatório">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg>
+            <span class="tip">Relatório</span>
+          </button>
+          <button type="button" class="tab" data-tab="operacao" aria-label="Operação">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <span class="tip">Operação</span>
+          </button>
+          <button type="button" class="tab" data-tab="carro" aria-label="Carro">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-1.5L6.2 9h11.6L20 13.5V15"/><path d="M4 15h16"/><circle cx="7.5" cy="16.5" r="1.5"/><circle cx="16.5" cy="16.5" r="1.5"/></svg>
+            <span class="tip">Carro</span>
+          </button>
+          <button type="button" class="tab" data-tab="motorista" aria-label="Motorista">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6 19c1.2-3 3.2-4.5 6-4.5s4.8 1.5 6 4.5"/></svg>
+            <span class="tip">Motorista</span>
+          </button>
+        </nav>
+        <div class="rail-foot">
+          <span id="who" class="avatar" title="">?</span>
+          <button id="logoutBtn" class="tab" type="button" aria-label="Sair">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6H6v12h3M10 12h8M15 8l4 4-4 4"/></svg>
+            <span class="tip">Sair</span>
+          </button>
         </div>
-        <div class="top-actions">
-          <div class="user-line">
-            <p id="who" class="status">—</p>
-            <button id="logoutBtn" type="button" class="btn ghost">Sair</button>
-          </div>
-          <label class="field">
+      </aside>
+
+      <div class="workspace">
+      <header class="bar">
+        <strong>Frota</strong>
+        <div class="bar-tools">
+          <label class="field inline">
             <span>Tenant</span>
             <input id="tenantInput" type="text" spellcheck="false" />
           </label>
-          <button id="refreshBtn" type="button" class="btn">Atualizar</button>
-          <p id="statusLine" class="status">—</p>
+          <button id="refreshBtn" type="button" class="btn ghost">Atualizar</button>
         </div>
       </header>
+      <p id="statusLine" class="status">—</p>
 
-      <section class="metrics" aria-label="Resumo">
-        <div class="metric"><span class="metric-label">Em uso</span><strong id="statOpen" class="metric-value">—</strong></div>
-        <div class="metric"><span class="metric-label">Processos</span><strong id="statClosed" class="metric-value">—</strong></div>
-        <div class="metric"><span class="metric-label">Km rodados</span><strong id="statKm" class="metric-value">—</strong></div>
-        <div class="metric"><span class="metric-label">Combustível</span><strong id="statFuel" class="metric-value">—</strong></div>
-        <div class="metric"><span class="metric-label">Carros</span><strong id="statCars" class="metric-value">—</strong></div>
-        <div class="metric"><span class="metric-label">Motoristas</span><strong id="statDrivers" class="metric-value">—</strong></div>
-        <div class="metric"><span class="metric-label">Sinistros</span><strong id="statSinistros" class="metric-value">—</strong></div>
-      </section>
+      <main>
+        <section data-panel="relatorio">
+          <div class="metrics">
+            <div class="metric"><span>Em uso</span><strong id="statOpen">—</strong></div>
+            <div class="metric"><span>Processos</span><strong id="statClosed">—</strong></div>
+            <div class="metric"><span>Km rodados</span><strong id="statKm">—</strong></div>
+            <div class="metric"><span>Combustível</span><strong id="statFuel">—</strong></div>
+            <div class="metric"><span>Carros</span><strong id="statCars">—</strong></div>
+            <div class="metric"><span>Motoristas</span><strong id="statDrivers">—</strong></div>
+            <div class="metric"><span>Sinistros</span><strong id="statSinistros">—</strong></div>
+          </div>
+          <p id="freeLine" class="hint">Carros livres aparecem aqui.</p>
 
-      <main class="layout">
-        <section class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Operação</h2>
-              <p id="freeLine">Carros livres aparecem aqui.</p>
+          <section class="card">
+            <h2>Em uso agora</h2>
+            <div id="openList" class="stack"></div>
+          </section>
+
+          <section class="card">
+            <h2>Processos</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Status</th><th>Carro</th><th>Motorista</th><th>Motivo</th><th>Empresa</th><th>Início</th><th>Fim</th><th>Km</th></tr>
+                </thead>
+                <tbody id="usagesBody"></tbody>
+              </table>
             </div>
+          </section>
+
+          <div class="split">
+            <section class="card">
+              <h2>Carros</h2>
+              <div id="carsList" class="stack"></div>
+            </section>
+            <section class="card">
+              <h2>Motoristas</h2>
+              <div id="driversList" class="stack"></div>
+            </section>
           </div>
-          <div class="ops-grid">
-            <form id="formRetirada" class="ops-card">
-              <h3>Retirada</h3>
-              <label class="field"><span>Telefone</span><input name="phone" required placeholder="5563999999999" /></label>
-              <label class="field"><span>Carro</span><select name="carId" required></select></label>
-              <label class="field"><span>Km do painel</span><input name="km" inputmode="numeric" required /></label>
-              <label class="field"><span>Motivo</span><input name="motivo" required placeholder="visita" /></label>
-              <label class="field"><span>Empresa</span><input name="empresa" required placeholder="ACME" /></label>
-              <label class="field file"><span>Foto do velocímetro</span><input name="photo" type="file" accept="image/*" /></label>
-              <button class="btn" type="submit">Registrar retirada</button>
-              <p class="result" data-result hidden></p>
-            </form>
 
-            <form id="formDevolucao" class="ops-card">
-              <h3>Devolução</h3>
-              <label class="field"><span>Processo em aberto</span><select name="usageId" required></select></label>
-              <label class="field"><span>Km final</span><input name="km" inputmode="numeric" required /></label>
-              <label class="field file"><span>Foto do velocímetro</span><input name="photo" type="file" accept="image/*" /></label>
-              <button class="btn" type="submit">Registrar devolução</button>
-              <p class="result" data-result hidden></p>
-            </form>
-
-            <form id="formFuel" class="ops-card">
-              <h3>Abastecimento</h3>
-              <label class="field"><span>Telefone</span><input name="phone" required /></label>
-              <label class="field"><span>Carro</span><select name="carId"></select></label>
-              <label class="field"><span>Valor (R$)</span><input name="amount" inputmode="decimal" required /></label>
-              <label class="field"><span>Litros</span><input name="liters" inputmode="decimal" /></label>
-              <label class="field"><span>Posto</span><input name="station" /></label>
-              <label class="field file"><span>Comprovante</span><input name="photo" type="file" accept="image/*" /></label>
-              <button class="btn" type="submit">Registrar abastecimento</button>
-              <p class="result" data-result hidden></p>
-            </form>
-
-            <form id="formSinistro" class="ops-card">
-              <h3>Sinistro</h3>
-              <label class="field"><span>Telefone</span><input name="phone" required /></label>
-              <label class="field"><span>Carro</span><select name="carId"></select></label>
-              <label class="field"><span>Local</span><input name="local" /></label>
-              <label class="field"><span>O que aconteceu</span><textarea name="descricao" required></textarea></label>
-              <label class="field file"><span>Foto</span><input name="photo" type="file" accept="image/*" /></label>
-              <button class="btn" type="submit">Registrar sinistro</button>
-              <p class="result" data-result hidden></p>
-            </form>
-
-            <form id="formConsulta" class="ops-card">
-              <h3>Quem pegou</h3>
-              <label class="field"><span>Carro</span><select name="carId" required></select></label>
-              <label class="field"><span>Dia</span><input name="date" type="date" required /></label>
-              <button class="btn" type="submit">Consultar</button>
-              <p class="result" data-result hidden></p>
-            </form>
-
-            <div class="ops-card">
-              <h3>Cadastro</h3>
-              <form id="formCar" class="stack compact">
-                <label class="field"><span>Apelido</span><input name="apelido" required placeholder="Kwid" /></label>
-                <label class="field"><span>Modelo</span><input name="modelo" required /></label>
-                <label class="field"><span>Placa</span><input name="placa" required /></label>
-                <button class="btn ghost" type="submit">Cadastrar carro</button>
-                <p class="result" data-result hidden></p>
-              </form>
-              <form id="formDriver" class="stack compact">
-                <label class="field"><span>Nome</span><input name="nome" required /></label>
-                <label class="field"><span>Telefone</span><input name="phoneNumber" required /></label>
-                <button class="btn ghost" type="submit">Cadastrar motorista</button>
-                <p class="result" data-result hidden></p>
-              </form>
+          <section class="card">
+            <h2>Abastecimentos</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Quando</th><th>Valor</th><th>Litros</th><th>Posto</th><th>Telefone</th></tr></thead>
+                <tbody id="fuelBody"></tbody>
+              </table>
             </div>
+          </section>
+
+          <section class="card">
+            <h2>Sinistros</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Quando</th><th>Carro</th><th>Motorista</th><th>Local</th><th>Descrição</th></tr></thead>
+                <tbody id="sinistrosBody"></tbody>
+              </table>
+            </div>
+          </section>
+          <p id="generatedAt" class="status"></p>
+        </section>
+
+        <section data-panel="operacao" hidden>
+          <div class="ops">
+          <form id="formRetirada" class="card form">
+            <h2>Retirada</h2>
+            <label class="field"><span>Telefone</span><input name="phone" required placeholder="5563999999999" /></label>
+            <label class="field"><span>Carro</span><select name="carId" required></select></label>
+            <label class="field"><span>Km do painel</span><input name="km" inputmode="numeric" required /></label>
+            <label class="field"><span>Motivo</span><input name="motivo" required /></label>
+            <label class="field"><span>Empresa</span><input name="empresa" required /></label>
+            <label class="field"><span>Foto do velocímetro</span><input name="photo" type="file" accept="image/*" /></label>
+            <button class="btn" type="submit">Registrar retirada</button>
+            <p class="result" data-result hidden></p>
+          </form>
+          <form id="formDevolucao" class="card form">
+            <h2>Devolução</h2>
+            <label class="field"><span>Processo em aberto</span><select name="usageId" required></select></label>
+            <label class="field"><span>Km final</span><input name="km" inputmode="numeric" required /></label>
+            <label class="field"><span>Foto do velocímetro</span><input name="photo" type="file" accept="image/*" /></label>
+            <button class="btn" type="submit">Registrar devolução</button>
+            <p class="result" data-result hidden></p>
+          </form>
+          <form id="formFuel" class="card form">
+            <h2>Abastecimento</h2>
+            <label class="field"><span>Telefone</span><input name="phone" required /></label>
+            <label class="field"><span>Carro</span><select name="carId"></select></label>
+            <label class="field"><span>Valor (R$)</span><input name="amount" inputmode="decimal" required /></label>
+            <label class="field"><span>Litros</span><input name="liters" inputmode="decimal" /></label>
+            <label class="field"><span>Posto</span><input name="station" /></label>
+            <label class="field"><span>Comprovante</span><input name="photo" type="file" accept="image/*" /></label>
+            <button class="btn" type="submit">Registrar abastecimento</button>
+            <p class="result" data-result hidden></p>
+          </form>
+          <form id="formSinistro" class="card form">
+            <h2>Sinistro</h2>
+            <label class="field"><span>Telefone</span><input name="phone" required /></label>
+            <label class="field"><span>Carro</span><select name="carId"></select></label>
+            <label class="field"><span>Local</span><input name="local" /></label>
+            <label class="field"><span>O que aconteceu</span><textarea name="descricao" required></textarea></label>
+            <label class="field"><span>Foto</span><input name="photo" type="file" accept="image/*" /></label>
+            <button class="btn" type="submit">Registrar sinistro</button>
+            <p class="result" data-result hidden></p>
+          </form>
+          <form id="formConsulta" class="card form">
+            <h2>Quem pegou</h2>
+            <label class="field"><span>Carro</span><select name="carId" required></select></label>
+            <label class="field"><span>Dia</span><input name="date" type="date" required /></label>
+            <button class="btn" type="submit">Consultar</button>
+            <p class="result" data-result hidden></p>
+          </form>
           </div>
         </section>
 
-        <section class="panel">
-          <div class="panel-head"><div><h2>Em uso agora</h2><p>Processos abertos</p></div></div>
-          <div id="openList" class="stack"></div>
+        <section data-panel="carro" hidden>
+          <form id="formCar" class="card form">
+            <h2>Carro</h2>
+            <label class="field"><span>Apelido</span><input name="apelido" required /></label>
+            <label class="field"><span>Modelo</span><input name="modelo" required /></label>
+            <label class="field"><span>Placa</span><input name="placa" required /></label>
+            <button class="btn" type="submit">Cadastrar carro</button>
+            <p class="result" data-result hidden></p>
+          </form>
         </section>
 
-        <section class="panel">
-          <div class="panel-head"><div><h2>Processos</h2><p>Retiradas e devoluções</p></div></div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Status</th><th>Carro</th><th>Motorista</th><th>Motivo</th><th>Empresa</th><th>Início</th><th>Fim</th><th>Km</th></tr>
-              </thead>
-              <tbody id="usagesBody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="panel split">
-          <div>
-            <div class="panel-head"><div><h2>Carros</h2><p>Frota cadastrada</p></div></div>
-            <div id="carsList" class="stack compact"></div>
-          </div>
-          <div>
-            <div class="panel-head"><div><h2>Motoristas</h2><p>Quem pode pegar o carro</p></div></div>
-            <div id="driversList" class="stack compact"></div>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head"><div><h2>Abastecimentos</h2><p>Comprovantes registrados</p></div></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Quando</th><th>Valor</th><th>Litros</th><th>Posto</th><th>Telefone</th></tr></thead>
-              <tbody id="fuelBody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="panel">
-          <div class="panel-head"><div><h2>Sinistros</h2><p>Acidentes e avarias</p></div></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Quando</th><th>Carro</th><th>Motorista</th><th>Local</th><th>Descrição</th></tr></thead>
-              <tbody id="sinistrosBody"></tbody>
-            </table>
-          </div>
+        <section data-panel="motorista" hidden>
+          <form id="formDriver" class="card form">
+            <h2>Motorista</h2>
+            <label class="field"><span>Nome</span><input name="nome" required /></label>
+            <label class="field"><span>Telefone</span><input name="phoneNumber" required /></label>
+            <button class="btn" type="submit">Cadastrar motorista</button>
+            <p class="result" data-result hidden></p>
+          </form>
         </section>
       </main>
-
-      <footer class="foot">
-        <span>portal da frota</span>
-        <span id="generatedAt">—</span>
-      </footer>
+      </div>
     </div>
 
     <script src="portal.js"></script>
