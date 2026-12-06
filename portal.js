@@ -1,6 +1,12 @@
 const state = { tenantId: '', cars: [], drivers: [], usages: [], open: [] };
+const DEFAULT_API = 'http://localhost:3100';
 
 const $ = (id) => document.getElementById(id);
+
+function apiBase() {
+  const typed = $('apiBase') && $('apiBase').value.trim();
+  return (typed || localStorage.getItem('frotaApi') || DEFAULT_API).replace(/\/$/, '');
+}
 
 function token() {
   return sessionStorage.getItem('frotaToken') || '';
@@ -13,7 +19,7 @@ async function api(path, options = {}) {
     headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(options.json);
   }
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(apiBase() + path, { ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && path !== '/auth/login') {
     sessionStorage.removeItem('frotaToken');
@@ -39,9 +45,12 @@ function showApp(username) {
   $('loginError').hidden = true;
 }
 
+$('apiBase').value = localStorage.getItem('frotaApi') || DEFAULT_API;
+
 $('loginForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   $('loginError').hidden = true;
+  localStorage.setItem('frotaApi', apiBase());
   try {
     const data = await api('/auth/login', {
       method: 'POST',
