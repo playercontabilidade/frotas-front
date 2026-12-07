@@ -55,7 +55,7 @@
 
       <div class="workspace">
       <header class="bar">
-        <strong>Frota</strong>
+        <strong id="panelTitle">Relatório</strong>
         <div class="bar-tools">
           <label class="field inline">
             <span>Tenant</span>
@@ -130,9 +130,17 @@
         </section>
 
         <section data-panel="operacao" hidden>
+          <div class="chips">
+            <button type="button" class="chip on" data-op="formRetirada">Retirada</button>
+            <button type="button" class="chip" data-op="formDevolucao">Devolução</button>
+            <button type="button" class="chip" data-op="formFuel">Abastecimento</button>
+            <button type="button" class="chip" data-op="formSinistro">Sinistro</button>
+            <button type="button" class="chip" data-op="formConsulta">Quem pegou</button>
+          </div>
           <div class="ops">
-          <form id="formRetirada" class="card form">
+          <form id="formRetirada" class="card form on">
             <h2>Retirada</h2>
+            <label class="field"><span>Motorista</span><select name="driverPick"></select></label>
             <label class="field"><span>Telefone</span><input name="phone" required placeholder="5563999999999" /></label>
             <label class="field"><span>Carro</span><select name="carId" required></select></label>
             <label class="field"><span>Km do painel</span><input name="km" inputmode="numeric" required /></label>
@@ -152,6 +160,7 @@
           </form>
           <form id="formFuel" class="card form">
             <h2>Abastecimento</h2>
+            <label class="field"><span>Motorista</span><select name="driverPick"></select></label>
             <label class="field"><span>Telefone</span><input name="phone" required /></label>
             <label class="field"><span>Carro</span><select name="carId"></select></label>
             <label class="field"><span>Valor (R$)</span><input name="amount" inputmode="decimal" required /></label>
@@ -163,6 +172,7 @@
           </form>
           <form id="formSinistro" class="card form">
             <h2>Sinistro</h2>
+            <label class="field"><span>Motorista</span><select name="driverPick"></select></label>
             <label class="field"><span>Telefone</span><input name="phone" required /></label>
             <label class="field"><span>Carro</span><select name="carId"></select></label>
             <label class="field"><span>Local</span><input name="local" /></label>
@@ -182,24 +192,48 @@
         </section>
 
         <section data-panel="carro" hidden>
-          <form id="formCar" class="card form">
-            <h2>Carro</h2>
-            <label class="field"><span>Apelido</span><input name="apelido" required /></label>
-            <label class="field"><span>Modelo</span><input name="modelo" required /></label>
-            <label class="field"><span>Placa</span><input name="placa" required /></label>
-            <button class="btn" type="submit">Cadastrar carro</button>
-            <p class="result" data-result hidden></p>
-          </form>
+          <div class="manage">
+            <section class="card">
+              <div class="card-head">
+                <h2>Carros</h2>
+                <input id="carSearch" type="search" placeholder="Buscar apelido ou placa" />
+              </div>
+              <div id="carsPanel" class="stack"></div>
+            </section>
+            <form id="formCar" class="card form">
+              <h2 id="carFormTitle">Novo carro</h2>
+              <label class="field"><span>Apelido</span><input name="apelido" required /></label>
+              <label class="field"><span>Modelo</span><input name="modelo" required /></label>
+              <label class="field"><span>Placa</span><input name="placa" required /></label>
+              <div class="form-actions">
+                <button class="btn" id="carSubmit" type="submit">Cadastrar carro</button>
+                <button class="btn ghost" id="carCancel" type="button" hidden>Cancelar</button>
+              </div>
+              <p class="result" data-result hidden></p>
+            </form>
+          </div>
         </section>
 
         <section data-panel="motorista" hidden>
-          <form id="formDriver" class="card form">
-            <h2>Motorista</h2>
-            <label class="field"><span>Nome</span><input name="nome" required /></label>
-            <label class="field"><span>Telefone</span><input name="phoneNumber" required /></label>
-            <button class="btn" type="submit">Cadastrar motorista</button>
-            <p class="result" data-result hidden></p>
-          </form>
+          <div class="manage">
+            <section class="card">
+              <div class="card-head">
+                <h2>Motoristas</h2>
+                <input id="driverSearch" type="search" placeholder="Buscar nome ou telefone" />
+              </div>
+              <div id="driversPanel" class="stack"></div>
+            </section>
+            <form id="formDriver" class="card form">
+              <h2 id="driverFormTitle">Novo motorista</h2>
+              <label class="field"><span>Nome</span><input name="nome" required /></label>
+              <label class="field"><span>Telefone</span><input name="phoneNumber" required placeholder="5563999999999" /></label>
+              <div class="form-actions">
+                <button class="btn" id="driverSubmit" type="submit">Cadastrar motorista</button>
+                <button class="btn ghost" id="driverCancel" type="button" hidden>Cancelar</button>
+              </div>
+              <p class="result" data-result hidden></p>
+            </form>
+          </div>
         </section>
       </main>
       </div>
